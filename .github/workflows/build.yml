@@ -1,0 +1,60 @@
+name: بناء التطبيق (APK)
+
+# متى يشتغل البناء:
+on:
+  push:
+    branches: [ main, master ]   # عند كل رفع على الفرع الرئيسي
+  workflow_dispatch:              # أو يدويًا من تبويب Actions بضغطة زر
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1) سحب كود المشروع من الريبو
+      - name: سحب الكود
+        uses: actions/checkout@v4
+
+      # 2) تجهيز Java 17 (مطلوبة للبناء)
+      - name: تجهيز Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # 3) تجهيز Flutter
+      - name: تجهيز Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      # 4) توليد ملفات المنصّة الناقصة (gradle wrapper وغيره) بدون لمس الكود
+      - name: توليد ملفات أندرويد
+        run: flutter create . --platforms=android
+
+      # 5) تنزيل المكتبات
+      - name: تنزيل الحزم
+        run: flutter pub get
+
+      # 6) بناء ملف الـ APK
+      - name: بناء الـ APK
+        run: flutter build apk --release
+
+      # 7) رفع الـ APK كملف يتحمّل من صفحة الـ Actions
+      - name: رفع الـ APK كـ Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coptic-app-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      # 8) (اختياري) عمل Release ثابت فيه الـ APK — أسهل في التحميل على الموبايل
+      - name: نشر Release
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: نسخة تجريبية ${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
