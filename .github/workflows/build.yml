@@ -32,7 +32,7 @@ jobs:
 
       # 4) توليد ملفات المنصّة الناقصة (gradle wrapper وغيره) بدون لمس الكود
       - name: توليد ملفات أندرويد
-        run: flutter create . --platforms=android
+        run: flutter create . --platforms=android --project-name coptic_app
 
       # 5) تنزيل المكتبات
       - name: تنزيل الحزم
