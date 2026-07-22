@@ -22,10 +22,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # 3) تجهيز Flutter
+      # 3) تجهيز Flutter — نسخة مثبّتة متوافقة مع إعدادات المشروع
       - name: تجهيز Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: 'stable'
           cache: true
 
